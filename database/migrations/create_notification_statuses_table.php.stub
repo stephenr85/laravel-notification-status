@@ -1,0 +1,57 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create($this->tableName(), function (Blueprint $table) {
+            $table->uuid('id')->primary();
+
+            // Laravel's per-send notification UUID — the correlation key.
+            $table->string('notification_id')->index();
+
+            // FQCN of the notification class — a RetryPolicy pivot.
+            $table->string('notification_type')->index();
+
+            // mail / database / slack / vonage / broadcast / custom.
+            $table->string('channel')->index();
+
+            // Morph half. Nullable — on-demand Notification::route(...) has no model.
+            $table->string('notifiable_type')->nullable()->index();
+            $table->string('notifiable_id')->nullable()->index();
+
+            $table->string('status')->default('pending')->index();
+            $table->unsignedInteger('attempts')->default(0);
+
+            // Truncated exception message (<= 1000 chars).
+            $table->text('last_error')->nullable();
+
+            // Serialized notification instance for replay; null => replayable:false.
+            $table->longText('notification')->nullable();
+
+            $table->timestamp('queued_at')->nullable();
+            $table->timestamp('sent_at')->nullable();
+            $table->timestamp('failed_at')->nullable();
+            $table->timestamp('given_up_at')->nullable();
+
+            $table->timestamps();
+
+            // The columns shouldRetry() and the replay sweep scan.
+            $table->index(['status', 'notification_type', 'channel']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists($this->tableName());
+    }
+
+    protected function tableName(): string
+    {
+        return config('notification-status.table_names.notification_statuses', 'notification_statuses');
+    }
+};
