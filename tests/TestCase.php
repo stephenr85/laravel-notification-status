@@ -36,7 +36,7 @@ class TestCase extends Orchestra
 
     protected function defineDatabaseMigrations(): void
     {
-        $migration = require __DIR__.'/../database/migrations/create_notification_statuses_table.php.stub';
+        $migration = require __DIR__.'/../database/migrations/shared/create_notification_statuses_table.php.stub';
         $migration->up();
 
         TestNotifiable::bootMigration();

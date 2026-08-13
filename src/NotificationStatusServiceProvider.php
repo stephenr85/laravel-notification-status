@@ -31,7 +31,7 @@ class NotificationStatusServiceProvider extends ServiceProvider
         ], 'notification-status-config');
 
         $this->publishes([
-            __DIR__.'/../database/migrations/create_notification_statuses_table.php.stub' => $this->publishedMigrationPath(),
+            __DIR__.'/../database/migrations/shared/create_notification_statuses_table.php.stub' => $this->publishedMigrationPath(),
         ], 'notification-status-migrations');
 
         // Global-by-default recorder. Config can scope/ignore; the master
@@ -53,10 +53,20 @@ class NotificationStatusServiceProvider extends ServiceProvider
     /**
      * loadMigrationsFrom needs to see the .php.stub; register the directory but
      * publish under a timestamped .php name.
+     *
+     * Published under migrations/shared/, not the central-only root: the recorder is a
+     * global `Event::subscribe`, so `NotificationSending`/`Sent`/`Failed` fire from
+     * whatever context (central or tenant) sent the notification. A central-only table
+     * is reachable but wrong from tenant context via Postgres's `,public` search_path
+     * fallback — same failure mode this estate already fixed once for
+     * `compliance_rules`/`knowledge_events`/`concepts`. `shared/` (picked up by
+     * beam-tenancy's `registerSharedMigrationsPath()` in both the central and tenant
+     * migration passes) exists identically in both, so status rows always land on
+     * whichever connection was actually current.
      */
     protected function publishedMigrationPath(): string
     {
-        return database_path('migrations/'.date('Y_m_d_His').'_create_notification_statuses_table.php');
+        return database_path('migrations/shared/'.date('Y_m_d_His').'_create_notification_statuses_table.php');
     }
 
     protected function registerReplayRoutes(): void
