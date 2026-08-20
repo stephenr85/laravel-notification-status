@@ -3,46 +3,52 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Rushing\SchemaConvergence\ConvergentTable;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create($this->tableName(), function (Blueprint $table) {
-            $table->uuid('id')->primary();
+        // CONVERGENT guard (rushing/laravel-schema-convergence/docs/agents/convergent-migration-guards.convention.md):
+        // create when absent, top up when a copy already exists, throw when one exists with an
+        // incompatible column type.
+        ConvergentTable::named($this->tableName())
+            ->define(function (Blueprint $table) {
+                $table->uuid('id')->primary();
 
-            // Laravel's per-send notification UUID — the correlation key.
-            $table->string('notification_id')->index();
+                // Laravel's per-send notification UUID — the correlation key.
+                $table->string('notification_id')->index();
 
-            // FQCN of the notification class — a RetryPolicy pivot.
-            $table->string('notification_type')->index();
+                // FQCN of the notification class — a RetryPolicy pivot.
+                $table->string('notification_type')->index();
 
-            // mail / database / slack / vonage / broadcast / custom.
-            $table->string('channel')->index();
+                // mail / database / slack / vonage / broadcast / custom.
+                $table->string('channel')->index();
 
-            // Morph half. Nullable — on-demand Notification::route(...) has no model.
-            $table->string('notifiable_type')->nullable()->index();
-            $table->string('notifiable_id')->nullable()->index();
+                // Morph half. Nullable — on-demand Notification::route(...) has no model.
+                $table->string('notifiable_type')->nullable()->index();
+                $table->string('notifiable_id')->nullable()->index();
 
-            $table->string('status')->default('pending')->index();
-            $table->unsignedInteger('attempts')->default(0);
+                $table->string('status')->default('pending')->index();
+                $table->unsignedInteger('attempts')->default(0);
 
-            // Truncated exception message (<= 1000 chars).
-            $table->text('last_error')->nullable();
+                // Truncated exception message (<= 1000 chars).
+                $table->text('last_error')->nullable();
 
-            // Serialized notification instance for replay; null => replayable:false.
-            $table->longText('notification')->nullable();
+                // Serialized notification instance for replay; null => replayable:false.
+                $table->longText('notification')->nullable();
 
-            $table->timestamp('queued_at')->nullable();
-            $table->timestamp('sent_at')->nullable();
-            $table->timestamp('failed_at')->nullable();
-            $table->timestamp('given_up_at')->nullable();
+                $table->timestamp('queued_at')->nullable();
+                $table->timestamp('sent_at')->nullable();
+                $table->timestamp('failed_at')->nullable();
+                $table->timestamp('given_up_at')->nullable();
 
-            $table->timestamps();
+                $table->timestamps();
 
-            // The columns shouldRetry() and the replay sweep scan.
-            $table->index(['status', 'notification_type', 'channel']);
-        });
+                // The columns shouldRetry() and the replay sweep scan.
+                $table->index(['status', 'notification_type', 'channel']);
+            })
+            ->assert();
     }
 
     public function down(): void
