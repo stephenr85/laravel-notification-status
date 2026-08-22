@@ -1,7 +1,14 @@
 {
     "name": "rushing/laravel-notification-status",
     "description": "Durable delivery source-of-truth for Laravel notifications — a per-notification pending/sent/failed/given_up ledger over the native notification events, with a retry-policy seam and serialize-based replay.",
-    "keywords": ["laravel", "notifications", "delivery", "retry", "replay", "outbox"],
+    "keywords": [
+        "laravel",
+        "notifications",
+        "delivery",
+        "retry",
+        "replay",
+        "outbox"
+    ],
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -12,11 +19,8 @@
     ],
     "repositories": [
         {
-            "type": "path",
-            "url": "../laravel-schema-convergence",
-            "options": {
-                "symlink": true
-            }
+            "type": "git",
+            "url": "https://github.com/stephenr85/laravel-schema-convergence.git"
         }
     ],
     "require": {
@@ -28,10 +32,11 @@
         "rushing/laravel-schema-convergence": "*"
     },
     "require-dev": {
+        "laravel/pint": "^1.0",
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "pestphp/pest": "^2.0|^3.0",
         "pestphp/pest-plugin-laravel": "^2.0|^3.0",
-        "laravel/pint": "^1.0"
+        "wikimedia/composer-merge-plugin": "^2.1"
     },
     "autoload": {
         "psr-4": {
@@ -52,6 +57,11 @@
             "providers": [
                 "Rushing\\NotificationStatus\\NotificationStatusServiceProvider"
             ]
+        },
+        "merge-plugin": {
+            "include": [
+                "composer.local.json"
+            ]
         }
     },
     "scripts": {
@@ -63,7 +73,8 @@
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "pestphp/pest-plugin": true
+            "pestphp/pest-plugin": true,
+            "wikimedia/composer-merge-plugin": true
         }
     }
 }
