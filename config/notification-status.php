@@ -93,6 +93,15 @@ return [
     | Guarded by the configured middleware; documented as a seam, not
     | force-mounted.
     |
+    | AT A BEAM HOST, LEAVE THIS OFF. splicewire/laravel-beam-notifications registers this
+    | ledger as a particle resource and mounts `replay` as a particle op, which is that
+    | estate's door onto the same Job — with its authorization, its declared shapes and its
+    | ?async convention. Turning this on there stands up a second, ungated-by-beam door onto
+    | one operation and is what makes beam's `particle.operation-bypass` audit fire on the
+    | route below. That finding names a HOST misconfiguration; the remedy is to turn this
+    | back off, never to annotate this package's controller with a beam attribute — this
+    | package has never heard of beam and must not start.
+    |
     */
     'http' => [
         'enabled' => false,
