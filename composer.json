@@ -1,6 +1,6 @@
 {
     "name": "rushing/laravel-notification-status",
-    "description": "Durable delivery source-of-truth for Laravel notifications — a per-notification pending/sent/failed/given_up ledger over the native notification events, with a retry-policy seam and serialize-based replay.",
+    "description": "Durable delivery source-of-truth for Laravel notifications \u2014 a per-notification pending/sent/failed/given_up ledger over the native notification events, with a retry-policy seam and serialize-based replay.",
     "keywords": [
         "laravel",
         "notifications",
@@ -18,6 +18,13 @@
         }
     ],
     "repositories": [
+        {
+            "type": "path",
+            "url": "../laravel-schema-convergence",
+            "options": {
+                "symlink": true
+            }
+        },
         {
             "type": "git",
             "url": "https://github.com/stephenr85/laravel-schema-convergence.git"
